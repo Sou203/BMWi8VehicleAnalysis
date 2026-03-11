@@ -86,10 +86,3 @@ MainScript
 
 3. All figures generate automatically in separate windows.
 
----
-
-## Author
-
-**Sou203**  
-Mechanical Engineering Student  
-January 2026
