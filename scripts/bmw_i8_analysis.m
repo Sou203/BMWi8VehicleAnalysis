@@ -43,7 +43,7 @@
 % The figures open in windows and are saved as PNG files in ../figures.
 %
 % AUTHOR: Sou203
-% DATE: August 2025 (course project), updated October 2026
+% DATE: August 2025 (course project), updated December 2026
 % =========================================================================
 
 clear all
@@ -238,10 +238,13 @@ for i = 1:n
   hR = plot(vT,FR(i,:),'k','LineWidth',1);
 end
 
-% Text for the incline percentage
+% Text for the incline percentage. Only some lines get a label, because the
+% lines above 40% are too close together for a label each.
 for i = 1:n
-  grade = [' ' num2str(Grad(i)) '%'];
-  text(vT(end),FR(i,end),grade,'fontsize',8);
+  if any(Grad(i) == [0 10 20 30 40 60 80 100])
+    grade = [' ' num2str(Grad(i)) '%'];
+    text(vT(end),FR(i,end),grade,'fontsize',8);
+  end
 end
 
 % Tractive forces
