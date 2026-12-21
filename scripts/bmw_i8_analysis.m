@@ -27,7 +27,7 @@
 % 6. 0 to 100 km/h
 %    - Speed against time with gear changes, compared with BMW's 4.4 s
 %
-% MODEL ASSUMPTIONS (more in the README):
+% MODEL ASSUMPTIONS (more in docs/model.md):
 % - The torque curve is the system output of the engine and the front
 %   electric motor together, applied through the six-speed gearbox as one
 %   drivetrain. In the car, the six-speed carries only the engine to the

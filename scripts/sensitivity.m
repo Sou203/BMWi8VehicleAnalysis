@@ -22,7 +22,7 @@ end
 base.k_rot = 0.0025; % Gear term of the rotating mass factor
 
 t0 = zero_to_100_time(base);
-fprintf('0 to 100 km/h with the README inputs: %.2f s\n\n', t0);
+fprintf('0 to 100 km/h with the original inputs: %.2f s\n\n', t0);
 
 % Label, field, low value, high value
 cases = {

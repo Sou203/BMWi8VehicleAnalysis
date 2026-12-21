@@ -22,7 +22,7 @@ sr = l * wd;          % Distance of the centre of gravity from the rear axle [m]
 % System torque of the 1.5 l engine and the front electric motor together
 % (peak 571.5 Nm at about 3,700 rpm, about 275 kW at 5,200 rpm). The model
 % treats this combined output as one drivetrain through the six-speed gearbox,
-% see the README.
+% see docs/model.md.
 nm = [947.4 1003.3 1059.2 1133.8 1208.3 1282.9 1394.7 1487.9 1618.4 1767.5 1898 2065.8 2196.3 2382.7 2569.1 2755.5 2979.2 3202.9 3445.2 3575.7 3650.2 3743.4 3873.9 4004.4 4134.9 4265.4 4414.5 4563.6 4675.4 4805.9 4936.4 5085.5 5216 5309.2 5439.7 5570.2 5719.3 5868.4 5980.3 6073.5 6129.4 6203.9]; % Engine speed vector [1/min]
 Mm = [274.9 292.6 311.7 332.2 352.8 371.9 392.5 414.5 435.1 452.7 470.3 485 498.2 511.4 523.2 533.4 543.7 552.5 564.2 565.6 570 571.5 568.5 567 564.1 561.1 556.7 549.3 543.4 536 528.6 515.4 505.1 493.3 481.5 469.7 457.9 446.1 432.9 421.1 407.9 394.6]; % System torque at each speed [Nm]
 Pmax = 275163;        % Maximum system power [W], 275 kW                          [BMW 2018]

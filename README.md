@@ -1,33 +1,29 @@
-# BMW i8 Vehicle Performance Analysis (GNU Octave / MATLAB)
+# BMW i8 vehicle dynamics (MATLAB / GNU Octave)
 
-Longitudinal vehicle dynamics of the BMW i8 Coupé: driving resistances, tractive force and acceleration in each of the six gears, climbing ability, top speed, and a 0 to 100 km/h run compared with BMW's published time.
+How fast can a BMW i8 accelerate, and what holds it back? This model calculates the forces on the car in all six gears and runs it from 0 to 100 km/h.
 
-An individual mechanical engineering course project. It answers one question: what limits the car at each speed, the tyres, the gearing, the rotating mass or the air?
+I made the first version alone for a mechanical engineering course in August 2025. It covered air drag, rolling resistance, hills, and the force and acceleration in each gear. In 2026 I came back to it, replaced the car data with BMW's published figures and added the tyre grip limit, the 0 to 100 km/h run and a check of my assumptions.
 
 ![Tractive force graph](figures/tractive_force.png)
 
 ## Results
 
-| Result | Model | BMW |
-|--------|-------|-----|
-| 0 to 100 km/h | 4.6 s with two gear changes of 0.2 s, 4.2 s with instant gear changes | 4.4 s |
-| Gear changes | 1 to 2 at 46 km/h, 2 to 3 at 84 km/h | |
-| Highest acceleration | 9.7 m/s² in 1st gear, at the grip limit | |
-| Top speed | Above 280 km/h, the end of the tyre data (6th gear still accelerates at 0.53 m/s² there) | 250 km/h, electronically limited |
-| Steepest gradient, steady speed | 1st 99.5%, 2nd 99% (both limited by grip), 3rd 72%, 4th 45%, 5th 29.5%, 6th 20.5% | |
+| | Model | BMW |
+|---|---|---|
+| 0 to 100 km/h | 4.6 s | 4.4 s |
+| Gear changes | 46 and 84 km/h | |
+| Highest acceleration | 9.7 m/s² | |
+| Steepest hill in 1st gear | 99.5% | |
 
-BMW's 4.4 s lies between the model's time with and without the shift time. This is a plausibility check, not a validation: some simplifications make the model faster (all torque through one gearbox, ideal torque split) and others make it slower (large rotating mass factor in 1st gear, simplified launch), and they partly cancel out.
+What holds the car back:
 
-What the model shows:
+- **Climbing in 1st gear: the tyres.** The gearing could give 25.9 kN at the wheels, but the tyres can only pass on about 15.1 kN.
+- **Accelerating in 1st gear: the rotating parts.** About 40% of the torque goes into spinning up the drivetrain. The tyres reach their limit only at around 28 to 30 km/h.
+- **High speed: the air.** At 250 km/h, air drag alone takes about 111 kW of the 275 kW system power.
 
-- **Climbing in 1st gear, tyres:** the gearing could give 25.9 kN at the wheels at a steady speed, but the tyres can only transmit about 15.1 kN.
-- **Accelerating in 1st gear, rotating mass:** with a mass factor of 1.71, about 40% of the torque spins up the drivetrain instead of moving the car. The tyres only reach their limit at around 28 to 30 km/h.
-- **Middle speeds, gearing:** the best gear changes at 46 and 84 km/h, where the next gear starts to accelerate the car more.
-- **High speed, air:** at 250 km/h air drag alone takes about 111 kW, 40% of the 275 kW system power.
+## Can you trust the 4.6 s?
 
-## How much the time depends on the assumptions
-
-[`scripts/sensitivity.m`](scripts/sensitivity.m) changes one input at a time and repeats the 0 to 100 km/h run. The starting point is 4.58 s.
+Only as a rough check. It is close to BMW's time, but some of my simplifications make the car faster and others make it slower, and they partly cancel out. To see which ones matter, I changed one input at a time:
 
 | Input | Changed from | To | Effect on the time |
 |-------|--------------|----|--------------------|
@@ -39,113 +35,22 @@ What the model shows:
 | Tyre-road friction coefficient | 1.0 | 0.9 / 1.1 | +0.05 s / no change |
 | Rolling resistance curve | × 1 | × 1.5 | +0.02 s |
 
-The rotating mass factor matters most and is also one of the least certain inputs, so it is the first one to replace with measured data. Better rolling resistance data would hardly change this result. BMW's 4.4 s is inside the range that these assumptions give.
+The rotating mass matters most, and it is also one of the inputs I know least about. That is the first number I would replace with real data. Rolling resistance hardly matters here.
 
-## Vehicle data
+The biggest simplification is the drivetrain. In the real car the engine drives the rear wheels and the electric motor drives the front wheels through its own gearbox. My model sends all the torque through one six-speed gearbox.
 
-All inputs are in [`scripts/VehicleData.m`](scripts/VehicleData.m), each with its source.
+## Run it
 
-| Parameter | Value | Source |
-|-----------|-------|--------|
-| Mass | 1,535 kg (unladen, DIN) | BMW 2018 |
-| Axle load, front / rear | 49% / 51% | BMW 2018 |
-| Wheelbase | 2.800 m | BMW 2018 |
-| Centre of gravity height | 0.465 m (0.36 × height of 1.293 m) | Estimate |
-| System power | 275 kW | BMW 2018 |
-| System torque curve | Peak 571.5 Nm at about 3,700 rpm, engine and electric motor together | Model input |
-| Gear ratios | 4.459, 2.508, 1.556, 1.142, 0.851, 0.672 | BMW 2017 |
-| Final drive | 3.681 | BMW 2017 |
-| Drivetrain efficiency | 0.92 | Assumed |
-| Drag coefficient, frontal area | 0.26, 2.15 m² | BMW 2018 |
-| Tyres | 215/45 R20 front (load index 95), 245/40 R20 rear (load index 103) | BMW 2017 |
-| Dynamic rolling radius | 0.333 m | Estimate |
-| Rolling resistance coefficient | 0.0092 at 10 km/h, rising to 0.036 at 280 km/h | Assumed curve |
-| Air density | 1.19 kg/m³ (100 kPa, 20 °C) | Ideal gas law |
-| Tyre-road friction coefficient | 1.0, dry asphalt | Assumed |
-| Time per gear change | 0.2 s | Assumed |
-
-## Methods
-
-- **Aerodynamic drag:** `Fd = ½ · ρ · cd · A · v²`
-- **Rolling resistance:** speed-dependent coefficient corrected for tyre pressure and tyre load, `fR · (1.3 − 0.3·p/pT) · (1.3 − 0.3·N/G)`, calculated per axle from the axle loads. On a gradient the axle loads include the load transfer from the centre of gravity height.
-- **Grade resistance:** `Fg = G · sin α` with `α = atan(gradient / 100)`, for gradients of 0 to 100%, shown as a 3D surface of power against gradient and speed.
-- **Tractive force:** `Fx = η · Mm · i_f · i_g / Rd` at the speed `v = 2π · Rd · n / (60 · i_f · i_g)`, with the ideal constant-power (CVT) curve `Pmax · η / v` as an upper bound.
-- **Grip limit:** both axles are driven, so the tyres can transmit at most `μ · G` on a flat road and `μ · G · cos α` on a gradient.
-- **Acceleration:** `a = (Fx − FR) / (φ · m)` with the rotating mass factor `φ = 1.04 + 0.0025 · (i_g · i_f)²`, capped at the grip limit `(μ · G − FR) / m`. The mass factor is left out of the grip limit because the rotating engine and gearbox parts sit before the tyres.
-- **Steepest gradient:** for each gear, the steepest gradient where the force at the wheels, the smaller of `Fx` and `μ · G · cos α`, still covers drag, rolling and grade resistance at some speed.
-- **Top speed:** the speed where the acceleration in the best gear falls to zero, searched only inside the tyre data (up to 280 km/h).
-- **0 to 100 km/h:** at every speed the car uses the gear with the most acceleration. Time is `∫ dv / a`, plus 0.2 s with no acceleration for each gear change. Below 7 km/h, the speed of 1st gear at the lowest engine speed in the data, the torque converter slips and the acceleration at 7 km/h is used.
-
-## Model limits
-
-- **Combined powertrain.** In the car, the six-speed gearbox carries only the 1.5-litre engine (170 kW, 320 Nm) to the rear wheels. The electric motor (105 kW, 250 Nm) drives the front wheels through its own two-speed gearbox. The model puts the combined system torque through the six-speed as one drivetrain, which treats the car as all-wheel drive with an ideal torque split.
-- The torque curve and the rolling resistance curve are model inputs, not measurements.
-- No tyre slip, launch control or electronic limits (the 250 km/h limiter, power reduction).
-- Below 7 km/h the launch is simplified.
-- Above 280 km/h there is no tyre data, so nothing is calculated there.
-- Climbing is at a steady speed only.
-
-## Figures
-
-| Figure | Description |
-|--------|-------------|
-| 1 | Aerodynamic drag force and power against speed |
-| 2 | Rolling resistance force and power against speed |
-| 3 | Power needed on a gradient, 3D surface of gradient and speed |
-| 4 | Tractive force in each gear against total resistance on 0 to 100% gradients, with engine speed, the CVT curve and the grip limit |
-| 5 | Acceleration in each gear on a flat road, with the grip limit |
-| 6 | 0 to 100 km/h, speed against time with the gear changes |
-
-### Figure 1: Aerodynamic drag
-![Aerodynamic drag](figures/aerodynamic_drag.png)
-
-### Figure 2: Rolling resistance
-![Rolling resistance](figures/rolling_resistance.png)
-
-### Figure 3: Grade resistance
-![Grade resistance](figures/grade_resistance.png)
-
-### Figure 4: Tractive force
-![Tractive force](figures/tractive_force.png)
-
-### Figure 5: Acceleration
-![Acceleration](figures/acceleration.png)
-
-### Figure 6: 0 to 100 km/h
-![0-100 km/h](figures/zero_to_100.png)
-
-## How to run
-
-1. Install [GNU Octave](https://octave.org/) or use MATLAB.
-2. From the repository folder, run:
+Install [GNU Octave](https://octave.org/) or use MATLAB. From the repository folder:
 
 ```octave
-run('scripts/bmw_i8_analysis.m')
+run('scripts/bmw_i8_analysis.m')   % results and six figures
+run('scripts/sensitivity.m')       % the table above
 ```
 
-3. Six figure windows open and the results are printed in the console. The figures are also saved as PNG files in `figures/`. Set `save_figures = false` at the top of the script to skip that.
-4. For the sensitivity table, run `run('scripts/sensitivity.m')`.
+## More
 
-## Files
-
-| File | What it is |
-|------|------------|
-| `scripts/bmw_i8_analysis.m` | The analysis, figures and printed results |
-| `scripts/VehicleData.m` | All vehicle data, with a source for each value |
-| `scripts/sensitivity.m` | Repeats the 0 to 100 km/h run with changed assumptions |
-| `scripts/zero_to_100_time.m` | The 0 to 100 km/h calculation as a function, used by `sensitivity.m` |
-| `figures/` | The six figures as produced by the script |
-| `LICENSE` | MIT licence |
-
-## Sources
-
-- BMW 2018: [BMW i8 Coupé technical data](https://press.bmwgroup.com/global/article/attachment/T0279413EN/404750), BMW Group media information, April 2018.
-- BMW 2017: [2017 BMW i8 technical data](https://www.press.bmwgroup.com/usa/article/attachment/T0145577EN_US/387839), BMW Group US media information.
-
-## Changes
-
-- **October 2026:** added `VehicleData.m` to the repository with a source for every value and updated mass, axle loads, frontal area, gear ratios and final drive to BMW's published figures. Added the grip limit, the steepest gradient per gear, the top speed check and the 0 to 100 km/h run. Resistance is no longer extrapolated past the tyre data. Figures are now saved by the script.
-- **December 2026:** added the sensitivity check. The gradient labels in Figure 4 no longer overlap. The comparison with BMW's time is now described as a plausibility check.
-- **August 2025:** first version, an individual course project. Uploaded to GitHub in January 2026.
+- [The model in detail](docs/model.md): all input data with sources, equations, limits, figures and changes
+- [`scripts/VehicleData.m`](scripts/VehicleData.m): the inputs, each marked as BMW data, estimate or assumption
 
 [MIT license](LICENSE).
