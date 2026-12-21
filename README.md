@@ -25,6 +25,22 @@ What the model shows:
 - **Middle speeds, gearing:** the best gear changes at 46 and 84 km/h, where the next gear starts to accelerate the car more.
 - **High speed, air:** at 250 km/h air drag alone takes about 111 kW, 40% of the 275 kW system power.
 
+## How much the time depends on the assumptions
+
+[`scripts/sensitivity.m`](scripts/sensitivity.m) changes one input at a time and repeats the 0 to 100 km/h run. The starting point is 4.58 s.
+
+| Input | Changed from | To | Effect on the time |
+|-------|--------------|----|--------------------|
+| Gear term of the rotating mass factor | 0.0025 | 0.0015 / 0.0035 | −0.32 s / +0.40 s |
+| Time per gear change | 0.2 s | 0.1 s / 0.3 s | −0.20 s / +0.20 s |
+| Vehicle mass, with driver (EU) | 1,535 kg | 1,610 kg | +0.21 s |
+| Drivetrain efficiency | 0.92 | 0.88 / 0.95 | +0.19 s / −0.13 s |
+| Dynamic rolling radius | 0.333 m | 0.325 m / 0.341 m | −0.06 s / +0.07 s |
+| Tyre-road friction coefficient | 1.0 | 0.9 / 1.1 | +0.05 s / no change |
+| Rolling resistance curve | × 1 | × 1.5 | +0.02 s |
+
+The rotating mass factor matters most and is also one of the least certain inputs, so it is the first one to replace with measured data. Better rolling resistance data would hardly change this result. BMW's 4.4 s is inside the range that these assumptions give.
+
 ## Vehicle data
 
 All inputs are in [`scripts/VehicleData.m`](scripts/VehicleData.m), each with its source.
@@ -108,6 +124,7 @@ run('scripts/bmw_i8_analysis.m')
 ```
 
 3. Six figure windows open and the results are printed in the console. The figures are also saved as PNG files in `figures/`. Set `save_figures = false` at the top of the script to skip that.
+4. For the sensitivity table, run `run('scripts/sensitivity.m')`.
 
 ## Files
 
@@ -115,6 +132,8 @@ run('scripts/bmw_i8_analysis.m')
 |------|------------|
 | `scripts/bmw_i8_analysis.m` | The analysis, figures and printed results |
 | `scripts/VehicleData.m` | All vehicle data, with a source for each value |
+| `scripts/sensitivity.m` | Repeats the 0 to 100 km/h run with changed assumptions |
+| `scripts/zero_to_100_time.m` | The 0 to 100 km/h calculation as a function, used by `sensitivity.m` |
 | `figures/` | The six figures as produced by the script |
 | `LICENSE` | MIT licence |
 
@@ -126,7 +145,7 @@ run('scripts/bmw_i8_analysis.m')
 ## Changes
 
 - **October 2026:** added `VehicleData.m` to the repository with a source for every value and updated mass, axle loads, frontal area, gear ratios and final drive to BMW's published figures. Added the grip limit, the steepest gradient per gear, the top speed check and the 0 to 100 km/h run. Resistance is no longer extrapolated past the tyre data. Figures are now saved by the script.
-- **December 2026:** the gradient labels in Figure 4 no longer overlap. The comparison with BMW's time is now described as a plausibility check.
+- **December 2026:** added the sensitivity check. The gradient labels in Figure 4 no longer overlap. The comparison with BMW's time is now described as a plausibility check.
 - **August 2025:** first version, an individual course project. Uploaded to GitHub in January 2026.
 
 [MIT license](LICENSE).
