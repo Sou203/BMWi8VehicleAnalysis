@@ -2,7 +2,7 @@
 
 Longitudinal vehicle dynamics of the BMW i8 Coupé: driving resistances, tractive force and acceleration in each of the six gears, climbing ability, top speed, and a 0 to 100 km/h run compared with BMW's published time.
 
-An individual mechanical engineering course project. The question behind it: what limits the car at each speed: the tyres, the gearing, the rotating mass or the air?
+An individual mechanical engineering course project. It answers one question: what limits the car at each speed, the tyres, the gearing, the rotating mass or the air?
 
 ![Tractive force graph](figures/tractive_force.png)
 
