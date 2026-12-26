@@ -15,6 +15,8 @@ I made the first version alone for a mechanical engineering course in August 202
 | Highest acceleration | 9.7 m/s² | |
 | Steepest hill in 1st gear | 99.5% | |
 
+The 4.6 s includes two gear changes of 0.2 s each. With instant gear changes the same run takes 4.2 s, so BMW's 4.4 s lies between my two cases.
+
 What holds the car back:
 
 - **Climbing in 1st gear: the tyres.** The gearing could give 25.9 kN at the wheels, but the tyres can only pass on about 15.1 kN.
